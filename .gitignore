@@ -5,3 +5,8 @@ data/*.npz
 data/*.csv
 *.pt
 *.pptx
+
+# experimental runs: regenerable, large
+experimental/corruption_draws/**/*.npz
+experimental/corruption_draws/**/*.csv
+experimental/logs/

@@ -1,0 +1,25 @@
+{
+ "selected_epochs": 120,
+ "seeds": [
+  0,
+  1,
+  2,
+  3,
+  4
+ ],
+ "candidates": [
+  20,
+  40,
+  60,
+  80,
+  100,
+  120,
+  140,
+  160
+ ],
+ "val_trips": 200,
+ "val_seed": 24680,
+ "tolerance_points": 1.0,
+ "rule": "highest mean validation success; among epochs within the tolerance of the best, lowest mean validation collision rate; then fewest epochs. Test trips never used.",
+ "decided_at": "2026-12-06T18:35:16"
+}

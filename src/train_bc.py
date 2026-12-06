@@ -23,6 +23,7 @@ import torch.nn as nn
 from common import MAX_STEPS, free_cells, make_env
 
 TEST_SEED = 12345  # fixes the test start and goal pairs; keep it constant across experiments
+VAL_SEED = 24680   # validation trips for choosing the epoch count (experimental/); never the test trips
 
 
 class BCPolicy(nn.Module):
@@ -55,7 +56,10 @@ def load_dataset(path):
     return X, Y, len(np.unique(d["episode"]))
 
 
-def train(X, Y, seed, epochs=120, batch=256, lr=1e-3):
+def train(X, Y, seed, epochs=120, batch=256, lr=1e-3, checkpoints=(), on_checkpoint=None):
+    """Plain BC training. If on_checkpoint is given, it is called as on_checkpoint(epoch, policy) after each
+    epoch listed in checkpoints. It only reads the policy, so a checkpoint at epoch E is the same network a
+    run with epochs=E would return (same initial weights, same batch order for the first E epochs)."""
     torch.manual_seed(seed)
     np.random.seed(seed)
     policy = BCPolicy()
@@ -78,7 +82,9 @@ def train(X, Y, seed, epochs=120, batch=256, lr=1e-3):
             opt.step()
             total += loss.item() * len(idx)
         if ep == 1 or ep % 20 == 0:
-            print(f"  epoch {ep:3d}/{epochs}   loss {total / len(Xt):.4f}")
+            print(f"  epoch {ep:3d}/{epochs}   loss {total / len(Xt):.4f}", flush=True)
+        if on_checkpoint is not None and ep in checkpoints:
+            on_checkpoint(ep, policy)
     return policy
 
 
@@ -90,6 +96,23 @@ def test_pairs(env, n):
     for _ in range(n):
         s, g = rng.choice(len(cells), 2, replace=False)
         pairs.append((cells[s], cells[g], int(rng.integers(1_000_000_000))))
+    return pairs
+
+
+def val_pairs(env, n, n_test=200):
+    """Validation trips, used only to choose the epoch count. Drawn with VAL_SEED, and every (start, goal)
+    pair that appears among the first n_test test trips is skipped, so no validation trip repeats a test route
+    and nothing about the test trips can enter the choice."""
+    cells = free_cells(env)
+    test_routes = {(tuple(s), tuple(g)) for s, g, _ in test_pairs(env, n_test)}
+    rng = np.random.default_rng(VAL_SEED)
+    pairs = []
+    while len(pairs) < n:
+        s, g = rng.choice(len(cells), 2, replace=False)
+        reset_seed = int(rng.integers(1_000_000_000))
+        if (tuple(cells[s]), tuple(cells[g])) in test_routes:
+            continue
+        pairs.append((cells[s], cells[g], reset_seed))
     return pairs
 
 
@@ -114,6 +137,7 @@ def main():
     parser.add_argument("--seed", type=int, default=0)
     parser.add_argument("--epochs", type=int, default=120)
     parser.add_argument("--test-trips", type=int, default=100)
+    parser.add_argument("--out", default=None, help="model file to write (default models/<data>_seed<N>.pt)")
     args = parser.parse_args()
 
     torch.set_num_threads(2)  # small network: more threads only adds overhead
@@ -124,11 +148,13 @@ def main():
     policy = train(X, Y, args.seed, epochs=args.epochs)
     print(f"Training took {time.time() - t0:.0f} s")
 
-    out = Path("models") / f"{Path(args.data).stem}_seed{args.seed}.pt"
-    out.parent.mkdir(exist_ok=True)
+    out = Path(args.out) if args.out else Path("models") / f"{Path(args.data).stem}_seed{args.seed}.pt"
+    out.parent.mkdir(parents=True, exist_ok=True)
     torch.save(policy.state_dict(), out)
     print(f"Saved {out}")
 
+    if args.test_trips <= 0:
+        return
     t0 = time.time()
     rate = quick_test(policy, args.test_trips)
     print(f"Quick test: success {rate:.0%} on {args.test_trips} fixed test trips ({time.time() - t0:.0f} s)")

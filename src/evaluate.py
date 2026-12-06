@@ -65,12 +65,13 @@ class WallContact:
         return False
 
 
-def evaluate(drive, n_trips, make_driver=None):
-    """drive(obs_dict) returns an action. make_driver is an optional callback run after each reset, used for the expert."""
+def evaluate(drive, n_trips, make_driver=None, pairs_fn=test_pairs):
+    """drive(obs_dict) returns an action. make_driver is an optional callback run after each reset, used for the expert.
+    pairs_fn picks the trips: test_pairs (default, the fixed test trips) or train_bc.val_pairs (validation only)."""
     env = make_env()
     walls = WallContact(env)
     trips = []
-    for i, (start, goal, reset_seed) in enumerate(test_pairs(env, n_trips)):
+    for i, (start, goal, reset_seed) in enumerate(pairs_fn(env, n_trips)):
         obs, _ = env.reset(seed=reset_seed, options={"reset_cell": np.array(start), "goal_cell": np.array(goal)})
         if make_driver:
             make_driver(env, obs)
@@ -102,7 +103,7 @@ def evaluate(drive, n_trips, make_driver=None):
     return pd.DataFrame(trips)
 
 
-def run_expert(n_trips):
+def run_expert(n_trips, pairs_fn=test_pairs):
     """Drive every test trip with the expert: a fresh BFS plan after each reset, then the PD controller."""
     holder = {}
 
@@ -110,7 +111,7 @@ def run_expert(n_trips):
         holder["d"] = ExpertDriver(env)
         holder["d"].plan(obs["observation"][:2], obs["desired_goal"])
 
-    return evaluate(lambda obs: holder["d"].act(obs["observation"]), n_trips, make_driver)
+    return evaluate(lambda obs: holder["d"].act(obs["observation"]), n_trips, make_driver, pairs_fn)
 
 
 def summarize(trips):

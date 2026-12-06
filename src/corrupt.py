@@ -431,7 +431,7 @@ def make_flawed(error, env, rng, order):
     return ERRORS[error](env, rng)
 
 
-def trip_order(n_episodes):
+def trip_order(n_episodes, draw_seed=CORRUPT_SEED):
     """The order in which trips get corrupted as the corruption level rises.
 
     The first 100 are exactly the 20% set used since Brick 5 (same seed, same draw), so every earlier
@@ -439,28 +439,36 @@ def trip_order(n_episodes):
     sets: the 20% trips are inside the 50% trips, which are inside the 100% trips, and a matched set with
     fewer trips is a subset of the 20% trips.
     """
-    rng = np.random.default_rng(CORRUPT_SEED)
+    rng = np.random.default_rng(draw_seed)
     first = rng.choice(n_episodes, int(round(CORRUPT_FRACTION * n_episodes)), replace=False).tolist()
     rest = sorted(set(range(n_episodes)) - set(first))
-    rest = np.random.default_rng(CORRUPT_SEED + 1).permutation(rest).tolist()
+    rest = np.random.default_rng(draw_seed + 1).permutation(rest).tolist()
     return first + rest
 
 
-def corrupted_trips(n_episodes, n_bad=None):
+def corrupted_trips(n_episodes, n_bad=None, draw_seed=CORRUPT_SEED):
     """The set of flawed trips: the first n_bad trips of trip_order (default: 20% of the trips)."""
     n_bad = int(round(CORRUPT_FRACTION * n_episodes)) if n_bad is None else n_bad
-    return set(trip_order(n_episodes)[:n_bad])
+    return set(trip_order(n_episodes, draw_seed)[:n_bad])
 
 
-def collect(error, n_episodes, seed, n_bad=None):
+def flaw_seed(seed, draw_seed):
+    """Seed of the flawed driver's own random choices (which junction, which push direction, ...).
+    The original draw keeps seed + 1000, so every existing dataset is rebuilt byte for byte. Any other draw
+    gets its own stream as well, so a draw is a fresh realization of the whole corruption process: which
+    trips are flawed and how the flaw plays out on them. Within a draw every error type shares both."""
+    return seed + 1000 if draw_seed == CORRUPT_SEED else [seed + 1000, draw_seed]
+
+
+def collect(error, n_episodes, seed, n_bad=None, draw_seed=CORRUPT_SEED):
     """Same draws as make_expert_data.collect(), so trip i here is trip i of the clean data."""
     env = make_env()
     cells = free_cells(env)
     rng = np.random.default_rng(seed)               # start and goal draws, identical to the clean data
-    flaw_rng = np.random.default_rng(seed + 1000)   # the flawed driver's own random choices
-    bad = corrupted_trips(n_episodes, n_bad)
+    flaw_rng = np.random.default_rng(flaw_seed(seed, draw_seed))   # the flawed driver's own random choices
+    bad = corrupted_trips(n_episodes, n_bad, draw_seed)
     expert = ExpertDriver(env)
-    flawed = make_flawed(error, env, flaw_rng, [t for t in trip_order(n_episodes) if t in bad])
+    flawed = make_flawed(error, env, flaw_rng, [t for t in trip_order(n_episodes, draw_seed) if t in bad])
 
     rows = dict(episode=[], step=[], obs=[], goal=[], action=[], corrupted=[], error_active=[])
     stats = dict(flawed=0, with_error=0, failed=0, flawed_steps=0, dropped=0, events=0, active_steps=0,
@@ -615,6 +623,9 @@ def main():
     parser.add_argument("--seed", type=int, default=0, help="must match the clean data (0)")
     parser.add_argument("--clean", default="data/expert_clean.npz", help="used only for the comparison plot")
     parser.add_argument("--no-plot", action="store_true", help="skip the comparison figure")
+    parser.add_argument("--draw-seed", type=int, default=None,
+                        help="independent corruption draw (experimental/): picks which trips are flawed and seeds the "
+                             "flawed driver. Writes to experimental/corruption_draws/draw_<seed>/ and never touches data/")
     parser.add_argument("--check", action="store_true",
                         help="only check that a one part ComboDriver reproduces each single error dataset")
     args = parser.parse_args()
@@ -625,14 +636,29 @@ def main():
     n_bad = args.trips if args.trips is not None else (
         None if args.fraction is None else int(round(args.fraction * args.episodes)))
     errors = list(ERRORS) if args.error == "all" else [args.error]
+    draw = args.draw_seed if args.draw_seed is not None else CORRUPT_SEED
+    if args.draw_seed is not None:
+        if args.draw_seed == CORRUPT_SEED:
+            parser.error(f"draw seed {CORRUPT_SEED} is the original draw in data/; pick another seed")
+        out_dir = Path("experimental") / "corruption_draws" / f"draw_{args.draw_seed}"
+        out_dir.mkdir(parents=True, exist_ok=True)
+        n_sel = int(round(CORRUPT_FRACTION * args.episodes)) if n_bad is None else n_bad
+        sel = sorted(corrupted_trips(args.episodes, n_bad, draw))
+        import json
+        (out_dir / f"selected_trips_{n_sel}.json").write_text(json.dumps(
+            dict(draw_seed=args.draw_seed, flaw_seed=flaw_seed(args.seed, draw), data_seed=args.seed,
+                 n_episodes=args.episodes, n_flawed=n_sel, selected_trips=sel), indent=1))
+        args.no_plot = True
+    else:
+        out_dir = Path("data")
     for error in errors:
         if error not in ERRORS and error != "mixed" and "+" not in error:
             parser.error(f"unknown error type {error}")
-        env, d, st = collect(error, args.episodes, args.seed, n_bad)
+        env, d, st = collect(error, args.episodes, args.seed, n_bad, draw)
         name = dataset_name(error, n_bad, args.episodes)
-        out = Path("data") / name
+        out = out_dir / name
         save(env, d, out)
-        save_exposure(name, len(d["obs"]), st)
+        save_exposure(name, len(d["obs"]), st, out_dir / "exposure.csv")
         d["maze_map"] = np.array(env.unwrapped.maze.maze_map)
         fig = Path("figures") / f"corrupt_{name}.png"
         if not args.no_plot:
@@ -642,7 +668,8 @@ def main():
               f"{len(d['obs'])} rows ({st['flawed_steps']} from flawed trips, {st['dropped']} recovery steps left out)")
         print(f"             {st['events']} error events, {st['active_steps']} steps with the error active "
               f"({st['active_steps'] / len(d['obs']):.1%} of all rows)")
-        print(f"             saved {out.with_suffix('.npz')}, {out.with_suffix('.csv')} and {fig}")
+        print(f"             saved {out.with_suffix('.npz')} and {out.with_suffix('.csv')}"
+              + ("" if args.no_plot else f" and {fig}"), flush=True)
 
 
 if __name__ == "__main__":

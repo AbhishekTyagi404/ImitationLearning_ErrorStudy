@@ -1,0 +1,9 @@
+epoch,seeds,success_mean,success_std,collision_mean,collision_std,eligible,selected
+20,5,0.797,0.0373,0.43,0.067,False,False
+40,5,0.838,0.0502,0.357,0.0708,False,False
+60,5,0.87,0.0482,0.313,0.0844,False,False
+80,5,0.874,0.0462,0.316,0.0678,False,False
+100,5,0.89,0.0472,0.322,0.0559,False,False
+120,5,0.903,0.022,0.262,0.0588,True,True
+140,5,0.913,0.0189,0.283,0.08,True,False
+160,5,0.905,0.0316,0.276,0.0594,True,False
