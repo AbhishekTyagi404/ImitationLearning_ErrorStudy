@@ -911,19 +911,19 @@ share where the errors change the policy least.
 \centering\footnotesize
 \begin{tabular}{@{}lccc@{}}
 \toprule
-Model & Clean found & Flawed found & Balanced acc.\\
+Model & False alarms & Misses & Balanced acc.\\
 \midrule
-Logistic regression & 6 of 10 & $65.0\%$ & $62.5\%$\\
-Random forest & 1 of 10 & $96.7\%$ & $53.3\%$\\
+Logistic regression & 4 of 10 & 21 of 60 & $62.5\%$\\
+Random forest & 9 of 10 & 2 of 60 & $53.3\%$\\
 \bottomrule
 \end{tabular}
-\caption{Clean against flawed as a first stage, 10 clean and 60 flawed policies, classes weighted equally. Chance
+\caption{Clean against flawed as a first stage, 10 clean and 60 flawed policies, classes weighted equally. False alarms are clean policies called flawed; misses are flawed policies called clean. Chance
 for balanced accuracy is 50\%.}
 \label{tab:stage1}
 \end{table}
 
 Telling a clean policy from a flawed one is the weak link (Table~\ref{tab:stage1}). Logistic regression sits a
-little above chance, and the forest sits at it by calling nearly every policy flawed. With clean as a seventh
+little above chance, and the forest sits at it by calling 9 of 10 clean policies flawed. With clean as a seventh
 class, only 3 of 10 clean policies are named clean, which fits clean BC and both wrong turns sharing a collision
 rate near 29\%. Naming which mistake trained a flawed policy is the part that works; deciding whether there was a
 mistake at all is not yet usable on its own.

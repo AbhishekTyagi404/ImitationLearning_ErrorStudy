@@ -388,13 +388,13 @@ with. Naming the error at a strength never seen in training still works far abov
 flawed data at all, then which mistake. The first stage is the weak one. With 10 clean and 60 flawed
 policies and the two classes weighted equally:
 
-| Model | Clean found | Flawed found | Balanced accuracy |
+| Model | False alarms (clean called flawed) | Misses (flawed called clean) | Balanced accuracy |
 | --- | --- | --- | --- |
-| Logistic regression | 6 of 10 | 65.0% | 62.5% |
-| Random forest | 1 of 10 | 96.7% | 53.3% |
+| Logistic regression | 4 of 10 | 21 of 60 | 62.5% |
+| Random forest | 9 of 10 | 2 of 60 | 53.3% |
 
 Chance for balanced accuracy is 50%. Logistic regression is a little above it and the forest is at it:
-the forest calls nearly every policy flawed. Naming the error among flawed policies is the part that
+the forest calls 9 of 10 clean policies flawed. Naming the error among flawed policies is the part that
 works; deciding whether there was an error at all is not yet usable.
 
 Limits: ten policies per error at 20% and five at the other doses, so one miss moves the main score by 1.7
