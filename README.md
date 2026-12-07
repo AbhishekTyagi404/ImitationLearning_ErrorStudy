@@ -702,7 +702,7 @@ experimental/  validation epoch choice and the ten corruption draws: protocol, r
 Reports/    final report: LaTeX source, PDF, IEEEtran.cls, its figures and make_chart.py
 ```
 
-The corrupted datasets, the other models and the results are not in git. Every script rebuilds them
+The corrupted datasets and the other models are not in git. Every script rebuilds them
 exactly from fixed seeds on the same computer (see the note on computers under Design decisions).
 
 ## The environment and the expert
