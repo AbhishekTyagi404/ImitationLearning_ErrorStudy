@@ -86,10 +86,13 @@ rule would have chosen 160. Full table: `experimental/validation/checkpoint_tabl
 **Corruption draws.** The results above use one draw of which 100 trips are spoiled (seed 7). Ten new
 draws (seeds 101 to 110) each pick their own 100 trips and their own random choices for the flawed driver,
 shared by the six errors inside a draw. Every draw has its own clean BC, and clean BC and the six errors
-are trained with three seeds per draw at 120 epochs: 210 policies, scored on the same 200 test trips. The
-draw is the unit of the analysis. For each draw we average the three seed matched differences from clean
+are trained with three seeds per draw at 120 epochs: 210 policies, scored on the same 200 test trips. With
+the original 165, that makes 375 policies scored on the test trips; the five validation runs above never drove
+a test trip. The draw is the unit of the analysis, so this is ten replications of the corruption, not thirty. For each draw we average the three seed matched differences from clean
 BC, then report a hierarchical bootstrap interval (draws, then seeds inside draws) and an exact sign flip
-test over the ten draws (floor 0.002, or 0.012 after Holm correction for six errors). A change replicates
+test over the ten draws (floor 0.002, or 0.012 after Holm correction for six errors). That test is exact
+under a symmetry assumption: with no real effect, each draw mean is as likely to come out positive as
+negative. A change replicates
 when its interval excludes zero and its corrected p value is below 0.05.
 
 Change against clean BC in points, ten draws with three seeds each, next to the original draw at ten seeds.
@@ -109,11 +112,12 @@ Bold marks a change that replicates.
   Which trips are spoiled barely matters: after the part explained by training noise is removed, their
   effect moves by at most 1.2 points from draw to draw, against 8 to 9 points between two training seeds.
 * **Speed too fast is confirmed at 20%.** Its rise, +7.00, is the size the original draw measured (+6.15),
-  which ten seeds alone could not confirm. On its own, at 100%, the same speed is still the best policy in
-  the study, so the harm comes from mixing two speeds.
+  which ten seeds alone could not confirm. The draws repeat the 20% share only. In the original five seed
+  dose study, the same speed used on every trip is the best policy in the study, so the harm appears to come
+  from mixing two speeds.
 * **Wrong turns cost success, not collisions.** Their collision change stays inside the noise (corrected
   p 0.10), but they lose 4.73 and 4.97 points of success (corrected p 0.012 and 0.018). That matches the
-  100% dose, where the policy gets lost rather than crashing.
+  100% share of the original dose study, where the policy gets lost rather than crashing.
 * **Delayed turn's loss of success, 0.051 in the ten seed run, now replicates** at 3.45 points.
 * **Efficiency over all trips** falls for every error except speed too fast: −11.30 delayed turn, −7.28
   missing recovery, −4.51 wall hugging, −7.76 and −8.36 for the wrong turns, all replicating; +1.34 for
