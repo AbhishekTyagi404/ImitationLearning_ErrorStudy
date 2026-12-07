@@ -25,7 +25,7 @@
 
 \author{\IEEEauthorblockN{Abhishek Tyagi, Nishad Gupta, Richard Li}
 \IEEEauthorblockA{CS59300 Imitation Learning for Robotics\\
-Final Project Report, November 2026}}
+Final Project Report, December 2026}}
 
 \maketitle
 
@@ -36,9 +36,11 @@ of mistake, and we score every resulting policy with paired statistical tests, n
 training seeds for the main comparison, three mistakes clear every test we apply, including a seed paired
 permutation test after correction for six comparisons: a delayed turn at corners raises wall contact by 30
 points, a missing recovery step by 14 and wall hugging by 11, and all three hold on maze routes the training data
-never contained. The other three do not: wrong turns into side corridors show no collision effect at a 20\%
-corrupted share, though they cost 15 points of success once every trip carries one, and a fast driving speed has no effect
-any test confirms and becomes a working faster style once it is the only speed in the data. No pair of mistakes hurts more than the
+never contained. Ten independent draws of which trips are spoiled, 210 further policies trained for an epoch count
+chosen on separate validation trips, reproduce all three in every draw (+30, +18 and +14 points). The draws add two
+smaller effects: mixing a fast speed with the normal one raises wall contact by 7 points, though the fast speed on
+its own is a working faster style, and wrong turns into side corridors leave collisions unchanged but cost about 5
+points of success at a 20\% share, against 15 once every trip carries one. No pair of mistakes hurts more than the
 sum of its parts, yet mixing all six into one dataset hurts more than the average single mistake does. A small
 classifier reads a policy's own test rollouts and names which of six mistakes trained it with 72\% accuracy
 against a 17\% chance rate, and 70\% at a corruption strength it never trained on, though it cannot tell a clean
@@ -68,53 +70,39 @@ mistake decides whether it carries over into the policy?}
 We answer it by building six flawed versions of a scripted expert for a maze navigation task, each committing one
 named mistake, and by holding everything else fixed: the same 500 trips, the same start and goal cells, the same
 simulator seeds, the same network, the same training recipe and the same 200 test trips. Only the kind of mistake
-changes in the main comparison, and the share of corrupted trips changes in a second set of runs. In total the
-study trains and scores 165 policies across 26 datasets: five seeds for every dataset, and ten for clean BC and
-the six errors at the main 20\% share.
+changes in the main comparison, and the share of corrupted trips changes in a second set of runs. The study
+trains and scores 165 policies across 26 datasets, five seeds for every dataset and ten for clean BC and the six
+errors at the main 20\% share, and then 210 more that repeat the main comparison on ten independent draws of
+which trips are spoiled.
 
 Three findings survive every statistical test we apply. A delayed turn at corners raises the share of test trips
 with a wall contact by 30 points, a missing recovery step by 14 points and wall hugging by 11 points. With ten
 seeds per side all three clear a seed paired permutation test after correction for six comparisons, the
 strictest of our checks, and all three hold on maze routes absent from the training data. Missing recovery holds
 even after every error is cut to the same number of wrong training steps, which makes it the most harmful of
-the six per wrong step. The remaining three mistakes show no collision effect at the main share: the two wrong
-turns are flat, and a faster driving speed turns out not to be a mistake at all once the whole dataset uses it.
+the six per wrong step. All three hold in each of ten independent draws of the spoiled trips, with an epoch count
+chosen on validation trips that share no route with the test trips. The same draws show that mixing a faster speed
+with the normal one costs about 7 points of wall contact, and that wrong turns cost success rather than collisions.
+Used on every trip, the faster speed is not a mistake at all.
 
-Three further results come out of the same policies. No pair of mistakes placed on the same trips hurts more than
-the two hurt separately, while spreading all six mistakes across one dataset hurts more than the average single
-mistake does. A classifier that sees only a policy's own test rollouts, never its training data, names which of
-six mistakes trained that policy with 72\% accuracy against a 17\% chance rate, and 70\% when tested at a
-corruption strength held out of its training. Doubling the number of policies lowered the first figure from 83\%,
-so the smaller run had been optimistic. The same classifier cannot reliably tell a clean policy from a flawed one,
-which marks the limit of this kind of diagnosis.
+No pair of mistakes placed on the same trips hurts more than the two hurt separately, while spreading all six
+across one dataset hurts more than the average single mistake does. A classifier that sees only a policy's own
+test rollouts names which of six mistakes trained it with 72\% accuracy against a 17\% chance rate, and 70\% at a
+corruption strength held out of its training, though it cannot reliably tell a clean policy from a flawed one.
 
 \subsection{What changed since the midterm}
 The midterm reported the six single errors at one corrupted share, judged by a descriptive rule: a difference
-counted when it exceeded twice the larger seed standard deviation. Six things changed after that report.
+counted when it exceeded twice the larger seed standard deviation. Seven things changed after that report.
 
-That descriptive rule became a statistical test. Each comparison now carries an exact permutation test over the
-training runs behind it, with Holm correction across the six main errors, alongside a paired bootstrap
-interval and a seed matched interval. A result counts as solid only when both intervals exclude zero and the
-permutation p value survives the correction.
-
-The main comparison was extended to ten training seeds. A review of an earlier draft pointed out that at five
-seeds a seed paired test could not reach significance after correction, however large the effect; ten seeds
-remove that limit, and they moved wall hugging from suggestive to established.
-
-The corrupted share and the amount of wrong data are now varied on purpose. The same six errors were rebuilt at
-50\% and 100\% of the trips, and three of them were cut down to the same number of wrong steps as a wrong turn
-carries, so the dose of a mistake and the kind of mistake are no longer tangled together.
-
-Three pairs of errors and one mixture of all six were trained and scored, and the interaction test proposed at the
-midterm is now computed from resampled seeds and trip positions rather than from combined standard errors.
-
-The diagnosis classifier that the midterm listed as a plan was built, and pushed past its first form: it is now
-tested at a corruption strength held out of training, and on the harder question of telling a clean policy from a
-flawed one.
-
-An unseen route generalization check was added that the midterm did not plan for. The 200 test trips split into those whose
-start and goal cells were used together in training and those that were not, which lets every finding be checked
-against routes the policy never practiced.
+(1) That rule became a statistical test: an exact permutation test with Holm correction across the six main
+errors, beside a paired bootstrap interval and a seed matched interval. (2) The main comparison grew to ten seeds,
+so a seed paired test can reach significance after correction. (3) The corrupted share was varied to 50\% and
+100\%, and three errors were cut to the same number of wrong steps, so the dose and the kind of a mistake are no
+longer tangled. (4) Three pairs of errors and a mixture of all six were trained, with the interaction computed
+from resampled seeds and trips. (5) The diagnosis classifier was built and tested at a held out corruption
+strength and on clean against flawed. (6) An unseen route check splits the test trips by whether their start and
+goal pair appeared in training. (7) The epoch count is now chosen on validation trips instead of the test trips,
+and the main comparison is repeated on ten independent draws of which trips are spoiled.
 
 %=======================================================================
 \section{Related Work}
@@ -172,8 +160,8 @@ every demonstrator it was shown \cite{trex}.
 
 These methods treat bad data as generic sub optimality, to be discounted by a weight or a rank. None asks which
 mistakes matter most, so none offers guidance on where a limited cleaning budget should go. Our results name the
-three error types that would be worth filtering first, and show that the other three leave no measurable mark on
-collisions at the share we studied most closely.
+three error types that would be worth filtering first, and show how much smaller and of what kind the damage from
+the other three is.
 
 A related question has a long history in supervised learning, where label noise is modeled explicitly and
 estimators are corrected for it \cite{natarajan}. The sequential setting differs in an important way: a wrong
@@ -196,7 +184,8 @@ This project contributes (1) a controlled comparison of six concrete navigation 
 shares, with statistical tests behind the three findings that hold up; (2) measured interactions, sub additive for
 every pair of mistakes and super additive for a mixture of all six; (3) a classifier that names the training
 mistake from rollouts alone, including at a corruption strength never seen in training; and (4) evidence that the
-three solid findings are not an effect of memorized routes.
+three solid findings are not an effect of memorized routes, of one lucky draw of spoiled trips, or of an epoch
+count tuned on the test trips.
 
 %=======================================================================
 \section{Preliminaries}
@@ -367,18 +356,33 @@ the data.}
 The policy is a multilayer perceptron with layer sizes 6, 128, 128, 2, ReLU activations and a final tanh that
 keeps the output inside the legal action range. Inputs are standardized with the training mean and standard
 deviation, which are stored in the model file. We train with the loss in Equation~\eqref{eq:loss}, Adam
-\cite{adam} at learning rate $10^{-3}$, batches of 256 and 120 epochs. A pilot run with 40 epochs gave clean
-success of 86\%, 81\% and 93\% across three seeds, against 98\%, 95\% and 94\% with 120 epochs, so we use 120 to
-keep the baseline strong and stable. That choice was made by looking at clean success on the same test trips used
-for the results, before any corrupted dataset existed, and it is the same for every dataset, so it favors no
-error type over another; it remains a limitation of the completed study (Section~\ref{sec:limitations}) rather
-than one we were able to remove.
+\cite{adam} at learning rate $10^{-3}$, batches of 256 and 120 epochs. The 120 was first set from clean success
+on the test trips themselves, before any corrupted dataset existed. To remove that link we chose the epoch count
+again on 200 validation trips with their own random seed, skipping every start and goal pair that appears among
+the test trips, so the two sets share no route. Clean BC was trained with five seeds to 160 epochs and scored at
+every 20 epochs; a checkpoint at epoch $E$ is the same network as a run of $E$ epochs, which we checked. The rule
+was written in code before the run: keep the epochs whose mean validation success is within 1.0 point of the
+best, then take the lowest mean collision rate. Success peaked at 140 epochs (91.3\%), and of the three epochs
+within a point of it, 120 had the fewest collisions (90.3\% success, 26.2\% collisions), so the rule chose 120
+again. It sat exactly on the edge of the tolerance; had it fallen outside, the rule would have chosen 160.
 
 Every dataset is trained with at least five random seeds, where a seed sets the network's initial weights and the
 order of minibatches. The study covers 26 datasets, namely clean data, six errors at three corrupted shares,
 three errors cut to an equal number of wrong steps, three pairs and one six way mixture, each trained with
 seeds 0 to 4. Clean data and the six errors at 20\%, which make up the main comparison, were trained with seeds
 5 to 9 as well, for 165 policies in all.
+
+\subsection{Independent corruption draws}\label{sec:draws-method}
+Every dataset above uses one draw of which 100 trips are spoiled, and the seeds vary only the training run. To
+separate the two we drew the spoiled trips ten more times, with draw seeds 101 to 110. Each draw picks its own
+100 trips and its own random choices for the flawed driver, and within a draw all six errors share both, as in the
+main design. Each draw has its own clean BC policies, and clean BC and the six errors are trained with three seeds
+per draw, at 120 epochs, for 210 policies scored on the same 200 test trips. The draw is the unit of the analysis:
+for each error and draw we average the three seed matched differences from clean BC, then report a hierarchical
+bootstrap interval (draws, then seeds inside each draw, 10{,}000 times) and an exact sign flip test over the ten
+draw means, whose floor is $2/1{,}024\approx0.002$, or $0.012$ after Holm correction for six errors. A finding
+replicates when its interval excludes zero and its corrected p value is below 0.05. Collision rate is the primary
+outcome; success and efficiency over all trips are corrected across the six errors but not across outcomes.
 
 \subsection{Baselines}
 The expert driver gives the upper bound and BC on clean data is the reference that every corrupted dataset is
@@ -464,13 +468,15 @@ about one minute. The demonstration data is fixed by data seed 0. The commands \
 \texttt{train\_bc.py --data <file> --seed <k>}, \texttt{evaluate.py --expert}, \texttt{stats\_brick9.py} and
 \texttt{generalization.py} rebuild every number in this report from the public repository \cite{repo}. The
 repository holds every test trip log and every results table, so the statistics, the diagnosis classifier and
-the generalization check rerun from a fresh copy in a few minutes without training any policy.
+the generalization check rerun from a fresh copy in a few minutes without training any policy. The validation
+choice and the ten draws are rebuilt by \texttt{run\_experimental.py} (stages \texttt{validate},
+\texttt{corrupt} and \texttt{train}) and analyzed by \texttt{stats\_draws.py}.
 
 %=======================================================================
 \section{Results}\label{sec:results}
 
-The completed study trained and scored all 165 policies. Training loss falls from about 0.15 to about 0.06 over
-120 epochs for every dataset. We lead with the three findings that clear both bars of
+The completed study trained and scored all 165 policies of the original draw and 210 on the ten new draws.
+Training loss falls from about 0.15 to about 0.06 over 120 epochs for every dataset. We lead with the three findings that clear both bars of
 Section~\ref{sec:stats}, then place the remaining three errors, the dose and matched exposure runs, the pair
 interactions, the unseen route check and the diagnosis classifier around them.
 
@@ -506,20 +512,14 @@ missing recovery and wall hugging clear both, and the paired test after correcti
 \label{tab:stats}
 \end{table*}
 
-Ten seeds changed one verdict. At five seeds wall hugging cleared both intervals, at $+9.7$ points, but its
-corrected p value was $0.159$, and the paired test could not separate it from the other two: at five seeds all
-three sat on that test's floor of $0.0625$, and no corrected paired value could fall below $0.375$. With ten seeds
-its corrected p value is $0.005$. The opposite happened to speed too fast, which fell from $+9.1$ points to
-$+6.15$ and stays short of every bar. The solid effects shrank a little as the seed count doubled, delayed turn
-from $+33.2$ to $+29.75$ and missing recovery from $+15.7$ to $+14.30$, which is common when an estimate rests on
-few seeds, and the ranking did not change.
+Ten seeds changed one verdict: wall hugging, at $+9.7$ points with a corrected p value of $0.159$ on five
+seeds, reaches $0.005$ on ten. Speed too fast fell from $+9.1$ to $+6.15$ and stays short of every bar, and the
+solid effects shrank a little, delayed turn from $+33.2$ to $+29.75$ and missing recovery from $+15.7$ to $+14.30$,
+without changing the ranking.
 
-Delayed turn raises wall contact from 29.25\% of trips to 59.00\%, the largest effect in the study by a wide
-margin; its ten seeds range from 53.5\% to 63.5\%, all far above the highest clean seed at 35.5\%. It lowers path
-efficiency from 0.892 to 0.807 and adds about 26 steps to the average trip, and it lowers success by 4.75 points,
-a change both intervals call real but whose corrected p value, 0.051, falls just short. Missing recovery raises
-wall contact by 14.30 points and wall hugging by 10.95, while both leave success, path efficiency and time close
-to clean. All three effects hold on the 86 of 200 test trips whose start and goal pair the training data never
+Delayed turn raises wall contact from 29.25\% of trips to 59.00\%, the largest effect in the study; its ten
+seeds range from 53.5\% to 63.5\%, all above the highest clean seed at 35.5\%. It lowers path efficiency from
+0.892 to 0.807 and success by 4.75 points, a change whose corrected p value, 0.051, falls just short. All three effects hold on the 86 of 200 test trips whose start and goal pair the training data never
 contained (Section~\ref{sec:generalization}), so none is an artifact of the policy repeating memorized routes.
 
 \subsection{The other three errors at a 20\% share}
@@ -565,13 +565,55 @@ trips, touches a wall on 29\% and takes 18\% more steps than the expert. No wron
 compounding error described by Ross and Bagnell \cite{ross2010}. One clean seed is low, at 16\% wall contact
 against 22.5\% to 35.5\% for the other nine, and it stays in the results, where it widens the clean spread.
 
-Speed too fast raises collisions by 6.15 points at this share, short of every bar. It makes trips shorter on
-average, 234 steps against 249, which fits a policy that learned to drive faster; Section~\ref{sec:dose} shows
-this is a working style rather than a mistake once it is the only speed in the data.
+Speed too fast raises collisions by 6.15 points at this share, short of every bar on ten seeds, though the ten
+draws of Section~\ref{sec:draws} confirm a rise of the same size. It makes trips shorter on average, 234 steps
+against 249, which fits a policy that learned to drive faster; Section~\ref{sec:dose} shows this is a working
+style rather than a mistake once it is the only speed in the data.
 
 Wrong turns show no effect at this share. Both sit within a fifth of a point of clean on collisions, at 0.00 and
 $-0.15$, and neither interval in Table~\ref{tab:stats} comes close to excluding zero. Section~\ref{sec:dose}
-shows that this null result does not hold at a higher corrupted share.
+and the ten draws show that the damage is real but lands on success rather than on collisions.
+
+\subsection{Ten independent draws of the spoiled trips}\label{sec:draws}
+
+\begin{table}[tbp]
+\centering\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+& \multicolumn{3}{c}{Collisions} & \multicolumn{2}{c}{Success}\\
+\cmidrule(lr){2-4}\cmidrule(lr){5-6}
+Error & Draws & 95\% & Orig. & Draws & 95\%\\
+\midrule
+Delayed turn & $\mathbf{+29.90}$ & $[26.2,33.3]$ & $+29.75$ & $\mathbf{-3.45}$ & $[-5.3,-1.6]$\\
+Missing recovery & $\mathbf{+18.18}$ & $[14.8,21.3]$ & $+14.30$ & $\mathbf{-2.75}$ & $[-4.4,-1.1]$\\
+Wall hugging & $\mathbf{+14.37}$ & $[10.9,17.8]$ & $+10.95$ & $\mathbf{-1.67}$ & $[-3.1,-0.2]$\\
+Speed too fast & $\mathbf{+7.00}$ & $[3.0,11.3]$ & $+6.15$ & $+1.08$ & $[-0.6,2.8]$\\
+Wrong left turn & $+3.63$ & $[-0.6,7.5]$ & $0.00$ & $\mathbf{-4.73}$ & $[-6.8,-2.8]$\\
+Wrong right turn & $+3.85$ & $[-0.1,7.6]$ & $-0.15$ & $\mathbf{-4.97}$ & $[-7.2,-2.6]$\\
+\bottomrule
+\end{tabular}
+\caption{Change against clean BC in points, averaged over ten independent draws of the spoiled trips with three
+seeds each, next to the original draw at ten seeds (Orig.). Intervals are hierarchical bootstrap intervals over
+draws and seeds. Bold marks a change that replicates: the interval excludes zero and the sign flip test over the
+ten draws stays below 0.05 after Holm correction (0.012 for every bold collision value; 0.10 for both wrong turns).}
+\label{tab:draws}
+\end{table}
+
+Table~\ref{tab:draws} repeats the main comparison on ten new draws. The three solid findings replicate in full.
+Delayed turn, missing recovery and wall hugging raise wall contact in all ten draws, every one at the floor of the
+sign flip test, and by amounts close to the original draw; missing recovery and wall hugging come out about 3 to 4
+points larger. Which trips are spoiled barely matters. Once the part explained by training noise is removed, the
+effect of these three moves by at most 1.2 points from one draw to the next, against 8 to 9 points between two
+training seeds. Clean BC at the validated 120 epochs reaches 92.22\% success and 26.98\% wall contact over its 30
+policies, close to the original 91.65\% and 29.25\%.
+
+The draws settle two errors the original draw left open. Speed too fast raises wall contact by 7.00 points in all
+ten draws. That is the size the original draw measured, 6.15, which ten seeds alone could not confirm; with 30
+paired policies across ten draws it clears the test. The wrong turns leave collisions within the noise, as before,
+but cost 4.73 and 4.97 points of success, in ten and nine of the ten draws. The original draw showed the same
+direction at about half the size without confirming it. Delayed turn's loss of success, which missed the correction
+at 0.051 in Table~\ref{tab:stats}, replicates here at 3.45 points.
 
 \subsection{Dose: 20\%, 50\% and 100\% of the trips}\label{sec:dose}
 The dose, matched exposure and pair studies in this and the next two subsections each add datasets that have
@@ -581,7 +623,7 @@ Table~\ref{tab:stats}, and their conclusions rest on five seeds.
 
 \begin{figure*}[tbp]
 \centering
-\includegraphics[width=\textwidth]{brick7_dose.png}
+\includegraphics[width=0.85\textwidth]{brick7_dose.png}
 \caption{Collision rate and success rate as the corrupted share grows from none of the trips to all of them, seeds
 0 to 4 at every share. The point at 0\% is clean BC.}
 \label{fig:dose}
@@ -612,9 +654,7 @@ larger than twice the larger seed standard deviation, the midterm's descriptive 
 
 Table~\ref{tab:dose} and Figure~\ref{fig:dose} follow each error from a fifth of the trips to all of them.
 Delayed turn, missing recovery and wall hugging all get worse as the corrupted share grows, reaching 83\%, 68\%
-and 62\% wall contact at 100\%. Wall hugging clears the midterm's rule from 50\% on, and both of its intervals
-exclude zero at 50\% and 100\%; at 20\% its effect falls short of the correction on the first five seeds and
-clears every test at ten (Table~\ref{tab:stats}).
+and 62\% wall contact at 100\%.
 
 Wrong turns never raise wall contact at any share, but they do lower success, from about 90\% to about 76\% at
 100\% for both turns, and that drop clears both intervals. The failed trips run
@@ -625,7 +665,7 @@ harmless, only that this particular outcome does not show the damage at that sha
 Speed too fast helps once it is the only speed in the data. At 100\% it gives the highest success of any policy
 in the study, 97\%, with the shortest trips at 194 steps and the fewest wall contacts at 25\%. A speed cap of 3.0
 is a valid faster driving style on this maze. Mixed with the normal speed of 2.0, as in the main comparison, it
-raises wall contact by about 6 to 7 points, a rise the permutation test does not confirm.
+raises wall contact by about 6 to 7 points, a rise the ten draws confirm.
 
 \subsection{The same amount of wrong data for every error}
 
@@ -668,10 +708,8 @@ wrong turn, its effect drops from $+33.2$ to $+8.3$ points. It still ranks secon
 exposure, ahead of wall hugging, speed too fast and the two wrong turns. On five seeds that cut clears both
 intervals, but its unpaired p value of 0.056 stays just short of 0.05.
 
-This result sharpens, rather than contradicts, Section~\ref{sec:stats}. Delayed turn earns its solid rank partly
-from how often it repeats inside a flawed trip, while missing recovery earns the same rank from a single
-occurrence per trip, which is the more surprising of these two and the one Equation~\eqref{eq:bias} does not
-explain on its own.
+Delayed turn earns its rank partly from how often it repeats inside a flawed trip; missing recovery earns it from
+a single occurrence per trip, which Equation~\eqref{eq:bias} does not explain on its own.
 
 \subsection{Pairs of errors and the mixed dataset}
 
@@ -728,20 +766,22 @@ Equation~\eqref{eq:effall} scores a failed trip as zero. Clean BC scores 81.75 o
 
 \begin{table}[tbp]
 \centering\small
-\begin{tabular}{@{}lcc@{}}
+\begin{tabular}{@{}lccc@{}}
 \toprule
-Error & At 20\% (10 seeds) & At 100\% (5 seeds)\\
+& \multicolumn{2}{c}{At 20\%} & At 100\%\\
+\cmidrule(lr){2-3}
+Error & 10 seeds & Ten draws & 5 seeds\\
 \midrule
-delayed turn & $\mathbf{-11.55}$ & $-21.56$\\
-missing recovery & $\mathbf{-4.96}$ & $-21.83$\\
-wrong left turn & $-4.95$ & $-19.41$\\
-wall hugging & $-4.35$ & $-23.71$\\
-wrong right turn & $-3.54$ & $-19.51$\\
-speed too fast & $+0.64$ & $+9.78$\\
+delayed turn & $\mathbf{-11.55}$ & $\mathbf{-11.30}$ & $-21.56$\\
+missing recovery & $\mathbf{-4.96}$ & $\mathbf{-7.28}$ & $-21.83$\\
+wrong left turn & $-4.95$ & $\mathbf{-7.76}$ & $-19.41$\\
+wall hugging & $-4.35$ & $\mathbf{-4.51}$ & $-23.71$\\
+wrong right turn & $-3.54$ & $\mathbf{-8.36}$ & $-19.51$\\
+speed too fast & $+0.64$ & $+1.34$ & $+9.78$\\
 \bottomrule
 \end{tabular}
-\caption{Change in efficiency over all 200 trips against clean BC, in points. Bold marks the changes at 20\% that
-clear both bars of Section~\ref{sec:stats}.}
+\caption{Change in efficiency over all 200 trips against clean BC, in points. Bold marks changes that clear both
+bars of Section~\ref{sec:stats} (10 seeds) or replicate across the ten draws of Section~\ref{sec:draws}.}
 \label{tab:effall}
 \end{table}
 
@@ -751,7 +791,8 @@ recovery does not (0.068). Wall hugging and the wrong left turn clear both inter
 (0.100). At 100\% every error except speed too fast costs about 20 points on this
 scale, including the two wrong turns, which never raise wall contact yet lose as much ground here as the errors
 that do. Speed too fast gains on both efficiency measures, consistent with it being a working faster style rather
-than a mistake.
+than a mistake. On the ten draws every error but speed too fast costs efficiency at 20\%, the two wrong turns
+among the most.
 
 \subsection{Unseen route generalization}\label{sec:generalization}
 
@@ -794,17 +835,14 @@ memorized routes.
 Every ranking from Table~\ref{tab:stats} holds on the unseen half: delayed turn stays by far the worst, missing
 recovery second and wall hugging third, and none of the three solid errors changes sign. The two wrong turns stay
 within about two points of zero in both halves. The benefit of the fast speed at 100\% survives too, with success
-above clean BC on pairs the training data never contained. This is why this section opens with the three solid
-errors rather than treating all six as equally established: they are the only ones that pass both the
-statistical tests and the unseen route check. At matched exposure, on five seeds, missing recovery stands out
-alone, with delayed turn clearing the intervals but not the permutation test and wall hugging short of both. What this check does not test is a new
-maze, since every cell of an unseen pair appears in training as both a start and a goal.
+above clean BC on pairs the training data never contained. What this check does not test is a new maze, since
+every cell of an unseen pair appears in training as both a start and a goal.
 
 \subsection{Diagnosis: naming the error from the policy's own rollouts}
 
 \begin{figure*}[tbp]
 \centering
-\includegraphics[width=\textwidth]{brick8_confusion.png}
+\includegraphics[width=0.8\textwidth]{brick8_confusion.png}
 \caption{Confusion matrices for the six class classifier, logistic regression: the main run at a 20\% corrupted
 share with ten policies per error (left) and the pooled run across all three shares with twenty per error
 (right).}
@@ -836,9 +874,8 @@ run is the one we report. Delayed turn, missing recovery and speed too fast leav
 wrong turns are mostly confused with each other. Of the five wrong left misses, four were called wrong right, and
 of the four wrong right misses, three were called wrong left; counting the two as one class raises the main score
 to 83.3\% and the pooled score to 90.8\%. Wall hugging has no single look alike. Five of ten were named
-correctly, and the five misses went to four different classes. Its collision rate of 40.2\% sits between speed
-too fast at 35.4\% and missing recovery at 43.6\%, and its other seven features all fall inside the range the
-other five errors span.
+correctly, and the five misses went to four different classes, since its collision rate of 40.2\% sits between
+speed too fast and missing recovery.
 
 Dropping the collision rate costs 8.3 points, the distance to the goal on failed trips 6.7, speed 5.0 and the
 step ratio 5.0, while dropping any of the other four features costs nothing, so no one number carries the result.
@@ -900,9 +937,13 @@ corner of a flawed trip and always pushes in the direction of travel, so its bia
 states. A wrong turn happens once per trip, into a different corridor each time, so its bias term cancels on
 average. Wall hugging fits the same account as the delayed turn: a flawed trip aims toward a side wall at every
 step, so its bias term points one way across many states, and ten seeds confirm that it transfers. The fast
-speed error sits outside this account for a different reason: its bias term is consistent, but
-it points toward a policy that is simply faster, which the metrics reward rather than punish once no slower speed
-remains in the data to contradict it.
+speed error sits outside this account for a different reason: its bias term is consistent, but it points toward a
+policy that is simply faster, which the metrics reward once no slower speed remains in the data to contradict it.
+Mixed with the normal speed it costs 7 points of wall contact, so the harm comes from the blend, not from the
+faster style; one reading, untested here, is that the averaged policy brakes for one speed while carrying the
+momentum of the other. The wrong turns fit the account in a weaker form. Their bias cancels for wall contact, but a
+detour into a random side corridor still blurs which way to go at a junction, and the policy pays for it in
+success, as the 100\% share shows at full size.
 
 Missing recovery does not fit the account cleanly. It happens once per trip in a random direction, like a wrong
 turn, yet Table~\ref{tab:stats} and Table~\ref{tab:matched} both call it solid and the most harmful error per
@@ -910,66 +951,52 @@ wrong step in the study. One reading, still a hypothesis and not tested directly
 different mechanism than the bias term: the data shows the ball drifting off its route but never shows how to get
 back, so the policy has no example of recovering once it drifts. That is the opposite of what DART's recovery
 labels provide \cite{dart}, and it suggests the quantity that matters for this error is the absence of a
-behavior rather than the presence of a wrong action. The super additive interaction of the mixed dataset in
-Table~\ref{tab:pairs} is a hypothesis of the same standing, pending the dose curve reading given in
-Section~\ref{sec:dose}.
+behavior rather than the presence of a wrong action.
 
 %=======================================================================
 \FloatBarrier
 \section{Limitations}\label{sec:limitations}
 
 The study uses one maze, PointMaze Medium, and one behavior cloning network, so the results say nothing about
-other layouts or other learners. The check in Section~\ref{sec:generalization} is unseen route generalization:
-the test trips there are new start and goal pairs inside that same maze, and every cell appears in training as
-both a start and a goal, so nothing in this report speaks to a new layout.
+other layouts or other learners; the unseen route check of Section~\ref{sec:generalization} stays inside that maze.
 
-The seed count bounds what each comparison can show. The main comparison has ten seeds per side, where the
-paired permutation test, which respects the shared seeds, can clear the correction for six errors; its floor
-there is 0.012, and the three solid errors reach it. Every other dataset has five seeds, where that test's floor
-after correction is 0.375, so it cannot certify anything, and the unpaired test, which assumes the runs are
-independent, bottoms out at 0.048. The dose, matched exposure, pair and mixed results therefore rest on the
-unpaired test and the two intervals alone. An earlier draft of this report had only five seeds everywhere, and a
-review flagged exactly this gap for the main result; ten seeds closed it there and moved wall hugging from
-suggestive to established, and the same step for the remaining datasets is the change that would most improve
-the rest of the evidence. The diagnosis classifier has ten policies per error at 20\%, so one wrong prediction
+The seed count bounds what each comparison can show. Outside the main comparison every dataset has five seeds,
+where the paired test's floor after correction is 0.375 and the unpaired test's is 0.048, so the dose, matched
+exposure, pair and mixed results rest on the unpaired test and the two intervals alone. The diagnosis classifier has ten policies per error at 20\%, so one wrong prediction
 moves its main score by 1.7 points, and its accuracy can move by one policy between scikit learn builds.
 
-Every model is the one reached after 120 epochs, with no validation split and no checkpoint selection, and the
-epoch count was set by looking at clean data success on the test trips themselves
-(Section~\ref{sec:training}). Only 84 of the 100 flawed wrong left trips and 89 of the 100 wrong right trips
-contain the mistake, so the effective share of trips carrying those two mistakes is a little below the nominal
-20\%. Every condition uses one corrupted dataset built from one draw of which trips to spoil, and the seeds vary
-the training run rather than that draw, so these numbers do not say how much a different draw of the same
-20\% would move them.
+The validation check confirmed 120 epochs, but only at the edge of its tolerance, and the rule was written in
+code before the run yet committed to the repository after it. The ten draws cover the six errors at 20\% only;
+the dose, matched exposure, pair and mixed results still rest on the original draw and five seeds. Success and
+efficiency on the draws are corrected across the six errors but not across the three outcomes. Only 84 of the 100
+flawed wrong left trips and 89 of the 100 wrong right trips in the original draw contain the mistake, so the
+effective share for those two is a little below the nominal 20\%.
 
-Finally, the established results of this report are the ones called solid in Section~\ref{sec:stats}. The dose
-curve reading of the mixed dataset's interaction and the recovery based reading of why missing recovery hurts are
-hypotheses that this study did not test directly.
+The dose curve reading of the mixed dataset, the recovery reading of missing recovery and the blend reading of
+mixed speeds are hypotheses this study did not test directly.
 
 %=======================================================================
 \section{Conclusion}
 
-Across 165 trained policies, three of six demonstration mistakes clear every test we apply at ten seeds, a
-permutation test with its correction, a seed paired permutation test with the same correction, a paired
-bootstrap interval and a seed matched interval, and continue to hold on maze routes the training data never
-contained: a delayed turn that repeats at every corner, a missing recovery step that removes the only examples
-of returning to the route, and wall hugging that leans toward a wall for the length of a trip. The other three
-leave no collision effect at the main corrupted share: the wrong turns are dose dependent and cost success only
-once most trips carry them, and the fast speed is beneficial on its own. No pair of mistakes hurts more than the
+Three of six demonstration mistakes clear every test we apply at ten seeds and hold on maze routes the training
+data never contained: a delayed turn that repeats at every corner, a missing recovery step that removes the only examples
+of returning to the route, and wall hugging that leans toward a wall for the length of a trip. Ten independent
+draws of the spoiled trips, at an epoch count chosen on validation trips, reproduce all three in every draw. The
+draws add that a fast speed mixed with the normal one costs about 7 points of wall contact, though the same speed
+alone is a working style, and that wrong turns cost about 5 points of success at 20\% and 15 at 100\% while
+leaving collisions unchanged. No pair of mistakes hurts more than the
 sum of its parts, while spreading all six across one dataset does. A classifier that sees only a policy's own
 test rollouts, never its training data, names which of six mistakes trained it well above chance and keeps most
 of that accuracy at a corruption strength it never trained on, though it cannot yet say whether a policy was
-trained on flawed data at all, and doubling its data showed its first estimate had been optimistic.
+trained on flawed data at all.
 
 For a practitioner holding a limited cleaning budget, the ranking here points at demonstrations that turn late,
-demonstrations with their recoveries missing and demonstrations that hug a wall, and suggests that an occasional
-wrong corridor can be left alone at a low corrupted share. What remains open is listed in
-Section~\ref{sec:limitations} rather than attempted here: ten seeds for the dose, pair and matched datasets,
-repeating the three solid findings with an independent draw of which trips are spoiled, testing a second maze
-layout, and adding a validation split to any future training run on this codebase. None of these change what
-this report can already say about the three findings it leads with. At ten seeds, a delayed turn, a missing
-recovery step and wall hugging are the three demonstration mistakes that this maze and this behavior cloning
-policy cannot absorb.
+demonstrations with their recoveries missing and demonstrations that hug a wall, then at demonstrations driven
+at a mixed speed. Wrong corridors are cheaper and show up as lost trips rather than crashes. What remains open is
+listed in Section~\ref{sec:limitations}: more seeds and draws for the dose, pair and matched datasets, and a
+second maze layout. Across 375 policies and eleven draws of the spoiled trips, a delayed turn, a missing recovery
+step and wall hugging are the three demonstration mistakes that this maze and this behavior cloning policy cannot
+absorb.
 
 \section*{Contributions}
 Abhishek Tyagi led the method, the statistical testing, the generalization check, the diagnosis classifier and

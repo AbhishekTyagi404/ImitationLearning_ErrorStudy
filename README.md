@@ -21,6 +21,8 @@ cloning navigation policy the most, and do combinations of mistakes hurt more th
 | Statistics | Permutation tests, bootstrap intervals, Holm correction, per seed interactions | `src/stats_brick9.py` | done |
 | Generalization | Test trips split into start and goal pairs seen and never seen in training | `src/generalization.py` | done |
 | Ten seeds | Seeds 5 to 9 for clean and the six errors at 20% | `src/run_brick7.py --group base --seeds 5 9` | done |
+| Validation | Epoch count chosen on validation trips that share no route with the test trips | `src/select_epochs.py`, `src/run_experimental.py` | done |
+| Corruption draws | The six errors at 20% on ten independent draws of the spoiled trips, 210 policies | `src/run_experimental.py`, `src/stats_draws.py` | done |
 | Report | Final report, IEEE two column | `Reports/` | done |
 
 ## Main result: the six errors at 20%, ten seeds (November 27, 2026)
@@ -59,6 +61,70 @@ three errors that clear every test in the Statistics section.
 * **The effects shrank a little with more data,** which is common for estimates from few seeds: delayed
   turn from +33.2 to +29.75, missing recovery from +15.7 to +14.30. Clean BC moved from 28.5% to 29.25%
   wall contact. None of this changes which errors matter.
+* **The ten corruption draws below settle speed too fast and the wrong turns.** Speed too fast raises wall
+  contact by 7.00 points across ten draws, and the wrong turns cost about 5 points of success.
+
+## Ten independent corruption draws, epoch count from validation trips (December 6, 2026)
+
+Two weaknesses of the results above are fixed here by new runs. The rules were set in
+`experimental/PROTOCOL.md` and in code before any run, and every output is under `experimental/`; nothing
+in `data/`, `models/` or `results/` changed.
+
+**Epoch count.** The 120 epochs above were first picked from clean success on the test trips. Clean BC was
+trained again with five seeds to 160 epochs and scored every 20 epochs on 200 validation trips with their
+own random seed, skipping every start and goal pair used by the test trips. The rule: keep the epochs whose
+mean validation success is within 1.0 point of the best, then take the lowest mean collision rate.
+
+| Epochs | 100 | 120 | 140 | 160 |
+| --- | --- | --- | --- | --- |
+| Validation success | 89.0% | **90.3%** | 91.3% | 90.5% |
+| Validation collisions | 32.2% | **26.2%** | 28.3% | 27.6% |
+
+The rule chose 120 again. It sat exactly on the edge of the 1.0 point tolerance; just outside it, the
+rule would have chosen 160. Full table: `experimental/validation/checkpoint_table.csv`.
+
+**Corruption draws.** The results above use one draw of which 100 trips are spoiled (seed 7). Ten new
+draws (seeds 101 to 110) each pick their own 100 trips and their own random choices for the flawed driver,
+shared by the six errors inside a draw. Every draw has its own clean BC, and clean BC and the six errors
+are trained with three seeds per draw at 120 epochs: 210 policies, scored on the same 200 test trips. The
+draw is the unit of the analysis. For each draw we average the three seed matched differences from clean
+BC, then report a hierarchical bootstrap interval (draws, then seeds inside draws) and an exact sign flip
+test over the ten draws (floor 0.002, or 0.012 after Holm correction for six errors). A change replicates
+when its interval excludes zero and its corrected p value is below 0.05.
+
+Change against clean BC in points, ten draws with three seeds each, next to the original draw at ten seeds.
+Bold marks a change that replicates.
+
+| Error | Collisions, ten draws | 95% interval | Draws with that sign | Original draw | Success, ten draws | 95% interval |
+| --- | --- | --- | --- | --- | --- | --- |
+| Delayed turn | **+29.90** | 26.2 to 33.3 | 10 of 10 | +29.75 | **−3.45** | −5.3 to −1.6 |
+| Missing recovery | **+18.18** | 14.8 to 21.3 | 10 of 10 | +14.30 | **−2.75** | −4.4 to −1.1 |
+| Wall hugging | **+14.37** | 10.9 to 17.8 | 10 of 10 | +10.95 | **−1.67** | −3.1 to −0.2 |
+| Speed too fast | **+7.00** | 3.0 to 11.3 | 10 of 10 | +6.15 | +1.08 | −0.6 to 2.8 |
+| Wrong left turn | +3.63 | −0.6 to 7.5 | 6 of 10 | 0.00 | **−4.73** | −6.8 to −2.8 |
+| Wrong right turn | +3.85 | −0.1 to 7.6 | 8 of 10 | −0.15 | **−4.97** | −7.2 to −2.6 |
+
+* **The three solid findings replicate in every draw.** Delayed turn, missing recovery and wall hugging
+  raise wall contact in all ten draws, each at the floor of the sign flip test (0.012 after correction).
+  Which trips are spoiled barely matters: after the part explained by training noise is removed, their
+  effect moves by at most 1.2 points from draw to draw, against 8 to 9 points between two training seeds.
+* **Speed too fast is confirmed at 20%.** Its rise, +7.00, is the size the original draw measured (+6.15),
+  which ten seeds alone could not confirm. On its own, at 100%, the same speed is still the best policy in
+  the study, so the harm comes from mixing two speeds.
+* **Wrong turns cost success, not collisions.** Their collision change stays inside the noise (corrected
+  p 0.10), but they lose 4.73 and 4.97 points of success (corrected p 0.012 and 0.018). That matches the
+  100% dose, where the policy gets lost rather than crashing.
+* **Delayed turn's loss of success, 0.051 in the ten seed run, now replicates** at 3.45 points.
+* **Efficiency over all trips** falls for every error except speed too fast: −11.30 delayed turn, −7.28
+  missing recovery, −4.51 wall hugging, −7.76 and −8.36 for the wrong turns, all replicating; +1.34 for
+  speed too fast does not.
+* Clean BC at 120 epochs scores 92.22% success and 26.98% wall contact over its 30 policies, close to the
+  91.65% and 29.25% of the original ten seeds.
+* Collisions are the primary outcome. Success and efficiency are corrected across the six errors but not
+  across the three outcomes. The dose, matched, pair and mixed studies were not repeated on the new draws.
+
+Files: `experimental/results/results.csv` (one row per policy), `draw_effects.csv` (one row per error and
+draw), `draw_summary.csv` (the table above), and the test trip logs in `experimental/results/trips/`.
 
 ## First run: five seeds (October 21, 2026)
 
@@ -163,11 +229,12 @@ datasets, which are inside all 500 trips of the 100% datasets.
 * **Wrong turns never raise wall contact, but they lower success.** Success falls from about 90% to about 76% at
   100% for both turns (both pass once intervals are used, see the Statistics section). The failed trips run out of time about one cell from
   the goal after travelling about 10 units: the policy gets lost instead of hitting walls. So the null
-  result for wrong turns at 20% does not hold at higher shares.
+  result for wrong turns at 20% does not hold at higher shares, and the ten corruption draws show a
+  smaller success cost even at 20%.
 * **Speed too fast helps when it is the only speed in the data.** At 100% it gives the highest success
   (97%), the shortest trips (194 steps) and the fewest wall contacts (25%). For this maze, a speed cap of
   3.0 is a valid faster driving style. Mixed with the normal speed of 2.0 it raises wall contact by about
-  6 to 7 points, a rise the permutation test does not confirm.
+  6 to 7 points, a rise the ten corruption draws confirm (+7.00).
 
 ### The same amount of wrong data for every error
 
@@ -496,16 +563,15 @@ The full table for all 26 datasets is in `results/generalization.csv`.
   result does not rest on the independence assumption. The five seed comparisons still do.
 * The classifier in Brick 8 has ten policies per error at 20%, so one wrong prediction moves its main
   score by 1.7 points. Its five seed estimate (83.3%) proved optimistic once the policies doubled.
-* Every model is the one after 120 epochs, with no validation split and no checkpoint choice. The epoch
-  count was set by looking at clean data success on the test trips (see Design decisions).
+* The 120 epochs were first set on the test trips. The validation check chose 120 again, but only at the
+  edge of its tolerance, and the rule was written in code before the run yet committed after it.
 * Only 84 of the 100 flawed wrong left trips and 89 of the 100 wrong right trips contain the mistake, so
   the effective share of trips with the mistake is a little below the nominal 20%.
-* Every condition uses one corrupted dataset, built from one draw of which trips to spoil. The seeds
-  vary the training run, not the draw, so the numbers do not say how much a different draw of the
-  same 20% would move them.
-* Established results are the ones marked solid in the Statistics section. The explanation of the mixed
-  dataset (dose curves that are steepest at small shares) and the reading of the wrong turn failures as
-  getting lost are hypotheses.
+* The ten corruption draws cover the six errors at 20% only. The dose, matched, pair and mixed results
+  still rest on the original draw and five seeds.
+* Established results are the ones marked solid in the Statistics section and those that replicate across
+  the ten draws. The explanation of the mixed dataset (dose curves that are steepest at small shares), the
+  reading of the wrong turn failures as getting lost and the blend reading of mixed speeds are hypotheses.
 
 
 ## Setup (Windows, macOS or Linux)
@@ -603,6 +669,17 @@ Running `evaluate.py` again replaces a model's row, so `results/results.csv` nev
 two runs give identical numbers. The file `results/trips/<model>.csv` keeps one row per test trip (end
 point, first wall contact and so on) as input for the error type classifier.
 
+Validation and the ten corruption draws (writes only under `experimental/`; see
+`experimental/PROTOCOL.md`; about 1.5 hours on 16 CPU threads):
+
+```bash
+python src/run_experimental.py check                          # rebuild checks, must end with ALL CHECKS PASSED
+python src/run_experimental.py validate --jobs 5              # epoch count on validation trips
+python src/run_experimental.py corrupt --draws 101 110 --jobs 8
+python src/run_experimental.py train --draws 101 110 --reps 3 --jobs 8
+python src/stats_draws.py                                     # experimental/results/draw_summary.csv
+```
+
 Every run prints a warning about the `AdroitHand` environments. It concerns other robots in the same
 package and does not affect this project.
 
@@ -614,6 +691,8 @@ data/       generated datasets (.npz, .csv); only the clean expert data is in gi
 models/     trained policies (.pt); only clean BC seeds 0 to 4 are in git
 figures/    plots: expert trips, clean versus corrupted trips, Brick 7 to 9 figures
 results/    evaluation tables and every test trip log (in git)
+experimental/  validation epoch choice and the ten corruption draws: protocol, results and trip logs in git;
+               the draw datasets and models are rebuilt by src/run_experimental.py
 Reports/    final report: LaTeX source, PDF, IEEEtran.cls, its figures and make_chart.py
 ```
 
@@ -749,8 +828,8 @@ Two definitions changed after testing:
   model file. MSE loss, Adam (learning rate 0.001), batch size 256, 120 epochs.
 * **120 epochs instead of 40.** In early tests 40 epochs gave 81% to 93% across seeds. 120 epochs gives a
   stronger and steadier baseline, and a weak baseline would blur the damage from each error type. This
-  choice was made by looking at clean data success on the same test trips used for the results. It was
-  fixed before any corrupted dataset existed and is the same for every dataset, so it favors no error type.
+  choice was first made by looking at clean data success on the test trips, before any corrupted dataset
+  existed. A later check on separate validation trips chose 120 again (see the corruption draws section).
 * **Numbers can differ by a few points between computers,** from floating point differences between CPUs
   and library builds, even with the same seed and data. All reported numbers come from one machine. The
   classifier is the most sensitive: at ten seeds its logistic regression main run named 43 of 60 policies
