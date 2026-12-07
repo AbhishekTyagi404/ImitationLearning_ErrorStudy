@@ -1,0 +1,2 @@
+draw,dataset,seed,model,epochs,n_trips,success_rate,collision_rate,path_efficiency,time_to_goal,efficiency_all,train_seconds,total_seconds,evaluated_at
+102,wrong_left,1021,wrong_left_seed1021,120,200,0.86,0.255,0.8678,257.0,0.7463,96,111,2026-12-06T19:09:53

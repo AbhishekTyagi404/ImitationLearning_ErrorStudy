@@ -1,0 +1,2 @@
+draw,dataset,seed,model,epochs,n_trips,success_rate,collision_rate,path_efficiency,time_to_goal,efficiency_all,train_seconds,total_seconds,evaluated_at
+110,missing_recovery,1100,missing_recovery_seed1100,120,200,0.915,0.485,0.8689,243.9,0.795,90,104,2026-12-06T19:06:17

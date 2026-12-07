@@ -1,0 +1,2 @@
+draw,dataset,seed,model,epochs,n_trips,success_rate,collision_rate,path_efficiency,time_to_goal,efficiency_all,train_seconds,total_seconds,evaluated_at
+101,wall_hugging,1010,wall_hugging_seed1010,120,200,0.885,0.385,0.8897,249.3,0.7874,131,152,2026-12-06T18:42:42

@@ -1,0 +1,2 @@
+draw,dataset,seed,model,epochs,n_trips,success_rate,collision_rate,path_efficiency,time_to_goal,efficiency_all,train_seconds,total_seconds,evaluated_at
+106,delayed_turn,1060,delayed_turn_seed1060,120,200,0.935,0.57,0.8044,276.1,0.7521,108,121,2026-12-06T19:00:12

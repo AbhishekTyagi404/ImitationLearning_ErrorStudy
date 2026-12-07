@@ -1,0 +1,2 @@
+draw,dataset,seed,model,epochs,n_trips,success_rate,collision_rate,path_efficiency,time_to_goal,efficiency_all,train_seconds,total_seconds,evaluated_at
+103,expert_clean,1032,expert_clean_seed1032,120,200,0.91,0.185,0.9201,237.9,0.8373,129,150,2026-12-06T19:29:41
