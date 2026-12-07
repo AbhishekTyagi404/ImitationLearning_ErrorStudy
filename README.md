@@ -66,8 +66,9 @@ three errors that clear every test in the Statistics section.
 
 ## Ten independent corruption draws, epoch count from validation trips (December 6, 2026)
 
-Two weaknesses of the results above are fixed here by new runs. The rules were set in
-`experimental/PROTOCOL.md` and in code before any run, and every output is under `experimental/`; nothing
+Two weaknesses of the results above are fixed here by new runs. The rules were written in
+`experimental/PROTOCOL.md` and in code before any run and committed after the validation run, before any test
+trip was driven. Every output is under `experimental/`; nothing
 in `data/`, `models/` or `results/` changed.
 
 **Epoch count.** The 120 epochs above were first picked from clean success on the test trips. Clean BC was
@@ -89,7 +90,8 @@ shared by the six errors inside a draw. Every draw has its own clean BC, and cle
 are trained with three seeds per draw at 120 epochs: 210 policies, scored on the same 200 test trips. With
 the original 165, that makes 375 policies scored on the test trips; the five validation runs above never drove
 a test trip. The draw is the unit of the analysis, so this is ten replications of the corruption, not thirty. For each draw we average the three seed matched differences from clean
-BC, then report a hierarchical bootstrap interval (draws, then seeds inside draws) and an exact sign flip
+BC, then report a hierarchical bootstrap interval (draws, then seeds inside draws, on the same 200 test trips,
+so it does not cover a new set of test routes) and an exact sign flip
 test over the ten draws (floor 0.002, or 0.012 after Holm correction for six errors). That test is exact
 under a symmetry assumption: with no real effect, each draw mean is as likely to come out positive as
 negative. A change replicates
@@ -556,7 +558,7 @@ The full table for all 26 datasets is in `results/generalization.csv`.
   layouts or other learners.
 * The unseen test trips in the Generalization section are new start and goal pairs inside the same maze.
   Every cell appears in training as both a start and a goal, so that section tests new routes, not a new
-  layout.
+  layout. It uses the policies of the original draw; the ten corruption draws were not split by route.
 * Clean BC and the six errors at 20% have ten seeds; every other dataset has five. At ten seeds the paired
   test can clear the correction (floor 0.012), but the dose, matched, pair and mixed results rest on five
   seeds, where the paired test cannot (floor 0.375) and the unpaired floor is 0.048.

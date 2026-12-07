@@ -1,8 +1,10 @@
 # Experimental protocol: epoch count from validation trips, and independent corruption draws
 
-Written and committed **before** any experimental run, so the git history shows that the selection rule,
-the design and the analysis were fixed before any new result existed. Everything below writes only to
-`experimental/`; the published `data/`, `models/`, `results/` and `Reports/` stay unchanged.
+This protocol, the epoch selection rule and the analysis were written in code and in this file before any
+experimental run. They were committed to the repository after the validation run and the draw datasets
+existed, and before any test trip was driven, so the git history alone does not prove the order; this is
+not a preregistration. Everything below writes only to `experimental/`; the published `data/`, `models/`,
+`results/` and `Reports/` stay unchanged.
 
 ## Why
 

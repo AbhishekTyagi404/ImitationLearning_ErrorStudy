@@ -380,7 +380,8 @@ separate the two we drew the spoiled trips ten more times, with draw seeds 101 t
 main design. Each draw has its own clean BC policies, and clean BC and the six errors are trained with three seeds
 per draw, at 120 epochs, for 210 policies scored on the same 200 test trips. The draw is the unit of the analysis:
 for each error and draw we average the three seed matched differences from clean BC, then report a hierarchical
-bootstrap interval (draws, then seeds inside each draw, 10{,}000 times) and an exact sign flip test over the ten
+bootstrap interval (draws, then seeds inside each draw, 10{,}000 times) on the same 200 test trips, so it covers
+draws and training runs but not a new set of test routes, and an exact sign flip test over the ten
 draw means, whose floor is $2/1{,}024\approx0.002$, or $0.012$ after Holm correction for six errors. The test is
 exact under a symmetry assumption: with no real effect, each draw mean is as likely to come out positive as
 negative. A finding
@@ -598,7 +599,7 @@ Wrong right turn & $+3.85$ & $[-0.1,7.6]$ & $-0.15$ & $\mathbf{-4.97}$ & $[-7.2,
 \end{tabular}
 \caption{Change against clean BC in points, averaged over ten independent draws of the spoiled trips with three
 seeds each, next to the original draw at ten seeds (Orig.). Intervals are hierarchical bootstrap intervals over
-draws and seeds. Bold marks a change that replicates: the interval excludes zero and the sign flip test over the
+draws and seeds on the fixed test trips. Bold marks a change that replicates: the interval excludes zero and the sign flip test over the
 ten draws stays below 0.05 after Holm correction (0.012 for every bold collision value; 0.10 for both wrong turns).}
 \label{tab:draws}
 \end{table}
@@ -960,7 +961,8 @@ behavior rather than the presence of a wrong action.
 \section{Limitations}\label{sec:limitations}
 
 The study uses one maze, PointMaze Medium, and one behavior cloning network, so the results say nothing about
-other layouts or other learners; the unseen route check of Section~\ref{sec:generalization} stays inside that maze.
+other layouts or other learners; the unseen route check of Section~\ref{sec:generalization} stays inside that maze
+and uses the policies of the original draw only.
 
 The seed count bounds what each comparison can show. Outside the main comparison every dataset has five seeds,
 where the paired test's floor after correction is 0.375 and the unpaired test's is 0.048, so the dose, matched
