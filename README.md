@@ -328,10 +328,13 @@ predicted by a model that has not seen its seed. The six errors at 20% and clean
 | Run | Policies | Chance | Logistic regression | Random forest |
 | --- | --- | --- | --- | --- |
 | Six errors at 20% (main result) | 60 | 16.7% | **71.7%** | 56.7% |
-| Same, wrong left and wrong right counted as one class | 60 | | 83.3% | 70.0% |
+| Same, wrong left and wrong right counted as one class | 60 | 20.0% | 83.3% | 70.0% |
 | Six errors at 20%, 50% and 100% | 120 | 16.7% | 79.2% | 72.5% |
-| Same, wrong turns counted as one class | 120 | | 90.8% | 88.3% |
+| Same, wrong turns counted as one class | 120 | 20.0% | 90.8% | 88.3% |
 | Clean added as a seventh class (20%) | 70 | 14.3% | 55.7% | 54.3% |
+
+Chance is random guessing among the classes. With the wrong turns merged into one class, which then holds a
+third of the policies, always naming that class would score 33.3%.
 
 Policies named correctly, logistic regression (main run: 10 per error; pooled run: 20 per error):
 
@@ -376,7 +379,7 @@ seen neither that dose nor that seed.
 | 100% | 30 | 66.7% | 83.3% | 63.3% |
 | All three together | 120 | 70.0% | 78.3% | 65.8% |
 
-Chance is 16.7%. The 50% dose is the easy one: it sits between the other two, so the classifier only has
+Chance is 16.7%, or 20.0% with the wrong turns merged. The 50% dose is the easy one: it sits between the other two, so the classifier only has
 to interpolate. The 20% and 100% doses sit at the ends and have to be extrapolated to, which costs about
 30 to 40 points. The 20% dose is now the hardest, and it is the one where the errors are smallest to begin
 with. Naming the error at a strength never seen in training still works far above chance.

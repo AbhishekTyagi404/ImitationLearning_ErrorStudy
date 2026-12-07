@@ -858,20 +858,19 @@ share with ten policies per error (left) and the pooled run across all three sha
 Run & Pol. & Chance & Logistic & Forest\\
 \midrule
 Six errors at 20\% (main) & 60 & 16.7\% & $\mathbf{71.7\%}$ & $56.7\%$\\
-Same, wrong turns merged & 60 & & $83.3\%$ & $70.0\%$\\
+Same, wrong turns merged & 60 & 20.0\% & $83.3\%$ & $70.0\%$\\
 All three shares (pooled) & 120 & 16.7\% & $79.2\%$ & $72.5\%$\\
-Same, wrong turns merged & 120 & & $90.8\%$ & $88.3\%$\\
+Same, wrong turns merged & 120 & 20.0\% & $90.8\%$ & $88.3\%$\\
 Clean as a seventh class & 70 & 14.3\% & $55.7\%$ & $54.3\%$\\
 \bottomrule
 \end{tabular}
-\caption{Error type classification accuracy, leave one seed out.}
+\caption{Error type classification accuracy, leave one seed out. Chance is random guessing; with the wrong turns merged, always naming that class would score 33.3\%.}
 \label{tab:classify}
 \end{table}
 
 Table~\ref{tab:classify} gives the accuracy of every run and Figure~\ref{fig:confusion} shows which errors get
 mistaken for which. The main result is 43 of 60 policies, or 71.7\%, against a chance level of 16.7\%. At five
-seeds the same run named 25 of 30, or 83.3\%; thirty policies were too few to pin the score down, and the larger
-run is the one we report. Delayed turn, missing recovery and speed too fast leave a clear trace: 10, 9 and 8 of
+seeds the same run named 25 of 30, or 83.3\%, an estimate thirty policies were too few to pin down. Delayed turn, missing recovery and speed too fast leave a clear trace: 10, 9 and 8 of
 10 policies were named correctly in the main run, and 20, 19 and 19 of 20 when the shares are pooled. The two
 wrong turns are mostly confused with each other. Of the five wrong left misses, four were called wrong right, and
 of the four wrong right misses, three were called wrong left; counting the two as one class raises the main score
@@ -898,7 +897,7 @@ All three together & 120 & $\mathbf{70.0\%}$ & $78.3\%$ & $65.8\%$\\
 \bottomrule
 \end{tabular}
 \caption{Accuracy when the model trains on two of the three corrupted shares, with the test seed left out, and is
-tested on the third share at that seed. Chance is 16.7\%.}
+tested on the third share at that seed. Chance is 16.7\%, or 20.0\% with the wrong turns merged.}
 \label{tab:dose-classify}
 \end{table}
 
@@ -995,9 +994,7 @@ trained on flawed data at all.
 
 For a practitioner holding a limited cleaning budget, the ranking here points at demonstrations that turn late,
 demonstrations with their recoveries missing and demonstrations that hug a wall, then at demonstrations driven
-at a mixed speed. Wrong corridors are cheaper and show up as lost trips rather than crashes. What remains open is
-listed in Section~\ref{sec:limitations}: more seeds and draws for the dose, pair and matched datasets, and a
-second maze layout. Across 375 policies and eleven draws of the spoiled trips, a delayed turn, a missing recovery
+at a mixed speed. Wrong corridors are cheaper and show up as lost trips rather than crashes. Across 375 policies and eleven draws of the spoiled trips, a delayed turn, a missing recovery
 step and wall hugging are the three demonstration mistakes that this maze and this behavior cloning policy cannot
 absorb.
 
