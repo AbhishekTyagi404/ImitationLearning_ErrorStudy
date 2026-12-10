@@ -5,7 +5,7 @@ policy. Six scripted mistakes were injected into PointMaze demonstrations and 37
 permutation tests, bootstrap intervals and Holm correction. A delayed turn, a missing recovery step and wall
 hugging clearly raise wall contact (+30, +14 and +11 points at 20% of trips). No pair of mistakes hurts more
 than the sum of its parts, but mixing all six hurts more than the average single mistake. Built for the
-CS59300 Imitation Learning for Robotics course and extended into a paper posted to arXiv.
+CS59300 Imitation Learning for Robotics course and extended into a paper.
 
 ## Project status
 
@@ -27,9 +27,9 @@ CS59300 Imitation Learning for Robotics course and extended into a paper posted 
 | Ten seeds | Seeds 5 to 9 for clean and the six errors at 20% | `src/run_brick7.py --group base --seeds 5 9` | done |
 | Validation | Epoch count chosen on validation trips that share no route with the test trips | `src/select_epochs.py`, `src/run_experimental.py` | done |
 | Corruption draws | The six errors at 20% on ten independent draws of the spoiled trips, 210 policies | `src/run_experimental.py`, `src/stats_draws.py` | done |
-| Paper | Final paper, IEEE two column, posted to arXiv | arXiv | done |
+| Paper | Final paper, IEEE two column | not in this repository | done |
 
-Status: complete. The final presentation was given in December 2026 and the paper is posted to arXiv.
+Status: complete. The final presentation was given in December 2026 and the paper is written.
 Open questions are listed under Future work.
 
 ## Main result: the six errors at 20%, ten seeds (November 27, 2026)
@@ -725,7 +725,7 @@ figures/    plots: expert trips, clean versus corrupted trips, Brick 7 to 9 figu
 results/    evaluation tables and every test trip log (in git)
 experimental/  validation epoch choice and the ten corruption draws: protocol, results and trip logs in git;
                the draw datasets and models are rebuilt by src/run_experimental.py
-Reports/    the paper's figures and make_chart.py (the paper itself is on arXiv)
+Reports/    the paper's figures and make_chart.py
 ```
 
 The corrupted datasets and the other models are not in git. Every script rebuilds them
