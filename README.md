@@ -1,7 +1,11 @@
 # Impact of Demonstration Error Types on Imitation Learning (PointMaze)
 
-CS59300 ILR course project. The question: which kinds of mistakes in demonstration data hurt a behavior
-cloning navigation policy the most, and do combinations of mistakes hurt more than the sum of their parts?
+A controlled study of which kinds of mistakes in demonstration data hurt a behavior cloning navigation
+policy. Six scripted mistakes were injected into PointMaze demonstrations and 375 policies were scored with
+permutation tests, bootstrap intervals and Holm correction. A delayed turn, a missing recovery step and wall
+hugging clearly raise wall contact (+30, +14 and +11 points at 20% of trips). No pair of mistakes hurts more
+than the sum of its parts, but mixing all six hurts more than the average single mistake. Built for the
+CS59300 Imitation Learning for Robotics course and extended into a paper posted to arXiv.
 
 ## Project status
 
