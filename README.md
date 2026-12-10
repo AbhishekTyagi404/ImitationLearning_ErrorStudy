@@ -25,6 +25,9 @@ cloning navigation policy the most, and do combinations of mistakes hurt more th
 | Corruption draws | The six errors at 20% on ten independent draws of the spoiled trips, 210 policies | `src/run_experimental.py`, `src/stats_draws.py` | done |
 | Report | Final report, IEEE two column | `Reports/` | done |
 
+Status: complete. The final presentation was given in December 2026 and the paper is the PDF in
+`Reports/`. Open questions are listed under Future work.
+
 ## Main result: the six errors at 20%, ten seeds (November 27, 2026)
 
 Clean BC and the six single errors at 20% were trained with five more seeds (5 to 9) after a reviewer
@@ -583,6 +586,23 @@ The full table for all 26 datasets is in `results/generalization.csv`.
   reading of the wrong turn failures as getting lost and the blend reading of mixed speeds are hypotheses.
 
 
+## Future work
+
+* **A second maze and a second learner.** Repeat the six errors on a larger maze and with a policy that
+  models the action distribution, such as implicit behavior cloning, since the blend explanation depends
+  on the squared error loss. Train with DAgger on the same corrupted data to test whether labels on the
+  learner's own states repair the missing recovery error, which is the closest of the six to DART run
+  backwards.
+* **Human demonstrations.** Every mistake here is scripted. Recording real operators and tagging their
+  mistakes would show whether the same three errors dominate.
+* **Ten seeds and ten draws everywhere.** The dose, matched, pair and mixed results rest on five seeds and
+  one draw. Rerunning them at the depth of the main comparison would let the paired test certify them.
+* **Test the open readings.** The dose curve reading of the mixed dataset, the recovery reading of missing
+  recovery and the blend reading of mixed speeds are hypotheses that no experiment here tested directly.
+* **Detect and filter.** The classifier names the mistake well but cannot tell a clean policy from a
+  flawed one (62.5% balanced accuracy). A detector that first answers whether there was a mistake, and a
+  test of how much a filter for the three solid errors recovers, are the missing pieces.
+
 ## Setup (Windows, macOS or Linux)
 
 Run everything from the repository root. Python 3.11 was used; 3.10 to 3.12 should work.
@@ -663,8 +683,8 @@ Generalization (splits the test trips into seen and never seen start and goal pa
 python src/generalization.py                  # writes results/generalization.csv
 ```
 
-Final report (reads `results/results.csv` and `results/brick9_changes.csv`; the PDF builds with three
-pdflatex passes inside `Reports/`):
+Final report figure (reads `results/results.csv` and `results/brick9_changes.csv`; the report itself is the
+PDF `Reports/final_report.pdf`):
 
 ```bash
 python Reports/make_chart.py                  # Figure 3 of the report, Reports/figures/results_chart.pdf
@@ -702,7 +722,7 @@ figures/    plots: expert trips, clean versus corrupted trips, Brick 7 to 9 figu
 results/    evaluation tables and every test trip log (in git)
 experimental/  validation epoch choice and the ten corruption draws: protocol, results and trip logs in git;
                the draw datasets and models are rebuilt by src/run_experimental.py
-Reports/    final report: LaTeX source, PDF, IEEEtran.cls, its figures and make_chart.py
+Reports/    final report PDF, its figures and make_chart.py
 ```
 
 The corrupted datasets and the other models are not in git. Every script rebuilds them
@@ -815,7 +835,7 @@ Two definitions changed after testing:
   errors. Brick 7 added the same six errors at 50% and 100%, and three cut to an equal number of error
   steps, for 26 datasets in total.
 * **Runs:** 26 datasets × 5 seeds = 130 BC policies, plus seeds 5 to 9 for clean and the six errors at
-  20%, which makes 165.
+  20%, which makes 165. Ten independent corruption draws add 210 more policies, 375 in all.
 * **Fairness:** every policy uses the same network and training settings and drives the same 200 test
   trips. A difference counts as established only when both 95% intervals exclude zero and the permutation
   p value survives the Holm correction (Statistics section).
