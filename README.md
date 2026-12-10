@@ -23,10 +23,10 @@ cloning navigation policy the most, and do combinations of mistakes hurt more th
 | Ten seeds | Seeds 5 to 9 for clean and the six errors at 20% | `src/run_brick7.py --group base --seeds 5 9` | done |
 | Validation | Epoch count chosen on validation trips that share no route with the test trips | `src/select_epochs.py`, `src/run_experimental.py` | done |
 | Corruption draws | The six errors at 20% on ten independent draws of the spoiled trips, 210 policies | `src/run_experimental.py`, `src/stats_draws.py` | done |
-| Report | Final report, IEEE two column | `Reports/` | done |
+| Paper | Final paper, IEEE two column, posted to arXiv | arXiv | done |
 
-Status: complete. The final presentation was given in December 2026 and the paper is the PDF in
-`Reports/`. Open questions are listed under Future work.
+Status: complete. The final presentation was given in December 2026 and the paper is posted to arXiv.
+Open questions are listed under Future work.
 
 ## Main result: the six errors at 20%, ten seeds (November 27, 2026)
 
@@ -683,8 +683,7 @@ Generalization (splits the test trips into seen and never seen start and goal pa
 python src/generalization.py                  # writes results/generalization.csv
 ```
 
-Final report figure (reads `results/results.csv` and `results/brick9_changes.csv`; the report itself is the
-PDF `Reports/final_report.pdf`):
+Paper figure (reads `results/results.csv` and `results/brick9_changes.csv`):
 
 ```bash
 python Reports/make_chart.py                  # Figure 3 of the report, Reports/figures/results_chart.pdf
@@ -722,7 +721,7 @@ figures/    plots: expert trips, clean versus corrupted trips, Brick 7 to 9 figu
 results/    evaluation tables and every test trip log (in git)
 experimental/  validation epoch choice and the ten corruption draws: protocol, results and trip logs in git;
                the draw datasets and models are rebuilt by src/run_experimental.py
-Reports/    final report PDF, its figures and make_chart.py
+Reports/    the paper's figures and make_chart.py (the paper itself is on arXiv)
 ```
 
 The corrupted datasets and the other models are not in git. Every script rebuilds them
